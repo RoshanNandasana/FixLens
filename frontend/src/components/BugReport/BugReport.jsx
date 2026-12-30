@@ -11,6 +11,9 @@ export default function BugReport({ capture, close, submitted }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const canvas = useRef(null)
+  const [zoom, setZoom] = useState(false)
+  const top = capture.targets[0]?.y
+  const offset = top ? (Math.max(0, top - 85) / capture.canvas.width) * 100 : 0
   async function submit(e) {
     e.preventDefault()
     if (!lines.length || !note.trim() || busy) return
@@ -41,7 +44,7 @@ export default function BugReport({ capture, close, submitted }) {
             <Undo2 /> Undo
           </button>
         </div>
-        <div className="drawing">
+        <div className={zoom ? 'drawing focused' : 'drawing'} style={{ '--offset': -offset + '%' }}>
           <AnnotationCanvas
             output={canvas}
             source={capture.canvas}
@@ -49,6 +52,11 @@ export default function BugReport({ capture, close, submitted }) {
             change={setLines}
           />
         </div>
+        {top && (
+          <button type="button" className="zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+            {zoom ? 'Show full screenshot' : 'Zoom to order summary'}
+          </button>
+        )}
         <label htmlFor="note">
           What went wrong? <small>{note.length}/400</small>
         </label>

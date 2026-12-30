@@ -73,3 +73,24 @@ textarea {
     max-height: 43dvh;
   }
 }
+.zoom {
+  display: none;
+}
+@media (max-width: 660px) {
+  .zoom {
+    display: flex;
+    color: var(--accent);
+    font-size: 13px;
+    margin: auto;
+    padding: 4px;
+  }
+  .drawing.focused {
+    overflow: hidden;
+  }
+  .focused .annotation {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin-top: var(--offset);
+  }
+}
