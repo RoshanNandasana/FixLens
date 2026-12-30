@@ -1,27 +1,23 @@
 # Decisions and limitations
 
-[Project](../README.md) · [AI log](AI_LOG.md) · [Recorded results](RUN.md)
+[README](../README.md) · [AI log](AI_LOG.md) · [Recorded results](RUN.md)
 
-## What shaped the implementation
+## Decisions
 
-| Decision | Alternative considered | Reason and consequence |
-| --- | --- | --- |
-| Store the queue and report history in SQLite. | Use Redis plus a second database. | One atomic update claims the oldest waiting report. A single local worker keeps Git changes in order. |
-| Push progress over server-sent events. | Use Socket.IO for both directions. | Reports and undo already use HTTP. On reconnect, the stream sends a full snapshot. |
-| Let the agent return a color or arithmetic expression. | Give the agent write access to the repository. | The server fixes the destination and controls the tests. This restricts the number of issues the agent can handle. |
-| Build the candidate separately. | Edit a Vite development server in place. | A bad candidate stays out of the visible cart. A passing candidate gets a commit and a reload. Verification adds a few seconds. |
-| Give the agent one failed check for a retry. | Keep asking until an answer passes. | The delivery boundary offers a useful counterexample. Two proposals bound the work and preserve the first failure. |
-| Use Git revert for undo. | Reset the branch to an older revision. | Reviewers can inspect both the repair and its reversal. Undo waits for an idle queue. |
+- **One queue in SQLite.** Reports and their screenshots survive a restart. A single worker processes them in arrival order so two repairs cannot edit the same checkout at once. Redis would add a second service for a single local process.
+- **One expression per repair.** The server picks the file and accepts only a color or a pricing expression. It maps the note to a predefined task before invoking Codex. Giving the agent repository access would let it change the tests used to judge its work.
+- **Check before publishing.** The worker tests the rule, builds a separate copy and opens it in Chromium. A failed rule can supply one counterexample for a retry. A failed build leaves the current cart available.
+- **Keep undo in Git.** A revert preserves the original repair and shows exactly what was undone. Only the latest active fix can be reversed, and the queue must be idle.
 
-## Known issues
+## Known problems
 
-- **Scope.** The offline engine recognizes three English symptom categories. It uses the region of the pen mark and the note. It does not interpret screenshot pixels with a vision model. An unsupported region or unclear note gets a request for detail.
-- **Order matters.** The seeded quantity defect masks the delivery problem. Repair quantity first and restore the sample quantities before testing delivery.
-- **Local use.** Run one server in a trusted, clean checkout. No user accounts, remote deployment, distributed locks or automated retention policy are included. SQLite keeps notes and screenshots on disk.
-- **Recovery.** Waiting reports survive a restart. An interrupted repair is marked failed unless its matching commit is already at the tip. Git and SQLite cannot commit atomically. A crash during a write or undo may require inspection.
+- The classifier expects English. Local mode uses the marked region and note. It cannot diagnose arbitrary screenshots.
+- The quantity bug hides the delivery bug. Fix quantity first and restore the sample quantities before checking delivery.
+- Screenshots and notes stay in the local SQLite database. There is no automatic deletion. Use sample data.
+- Git and SQLite update separately. A crash between writes can require manual inspection of the last commit.
 
 ## Unfinished work
 
-The live Codex invocation failed during initialization in the build environment. Its CLI home was read-only. The model identity, successful repair time and cost for that mode remain unverified. A provider spending limit must be set on the account. The application enforces a per-invocation timeout and attempt cap. External build and Git commands have no overall watchdog.
-
-The next changes would be a wider set of visual checks, more language examples, and recovery tests that interrupt the worker between a Git write and a database update.
+1. Complete a live Codex repair with a writable CLI home and record the model ID, elapsed time and actual cost. The recorded run used local mode.
+2. Add recovery tests for a restart during commit or undo. The 90-second default timeout applies to each Codex invocation. Build and Git commands still need a deadline.
+3. Extend visual checks beyond text contrast, starting with clipped totals on narrow screens.

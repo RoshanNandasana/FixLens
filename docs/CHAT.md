@@ -1,6 +1,8 @@
-# Build conversation excerpts
+# Project conversation excerpts
 
-These are selected lines from the visible build conversation. They are provided for context, not as a complete account export.
+[AI log](AI_LOG.md) · [Recording and narration prompts](VIDEO.md)
+
+These selected messages preserve the original wording. The complete platform export and original chat screenshots are outside this package.
 
 ## Stack request
 
@@ -26,7 +28,6 @@ Assistant excerpts
 
 The machine-readable coding prompt is defined in `backend/src/agent/contract.ts`. The recorded local run used a structured task object and examples instead of a language-model prompt.
 
-
 ## Case review
 
 > all things is implemented?
@@ -51,6 +52,25 @@ Assistant excerpts
 
 > I spotted a problem in the first recording. The circle for “This looks wrong” landed beside the product name. I’ll re-record the walkthrough with the title clearly marked and show both delivery formulas in History, so a reviewer can see why the first one failed.
 
-## Scope of this record
+## Narration
 
-These excerpts cover the exchanges that influenced the implementation and its presentation. The [in-app report export](evidence/recording.json) records a different interaction, between the browser and the offline repair worker. An original platform export or screenshots of the development chat are still outstanding.
+> add a voice over perfectly in the video give perfect video explain perfectly synicning with work and caption
+
+Assistant excerpt
+
+> I caught an audio glitch in the unclear-report section and replaced that take. I’m now matching the volume across sections and adding brief highlights to guide the viewer through the subtotal and delivery checks.
+
+## Documentation
+
+Prompt excerpts
+
+> i already hade video so dont give
+
+> A README that says how to run the project, which agent and model it uses, and roughly
+> how long one fix takes and what it costs
+
+> i want perct just simple professional documents to sumbit
+
+Assistant excerpt
+
+> The Git history and repair records confirm three verified local fixes, with a median time of 3.603 seconds and ₹0 in model fees. The live Codex attempt stopped before returning a proposal, so I’ll keep its model, timing, and cost separate from those results.

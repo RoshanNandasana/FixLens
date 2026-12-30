@@ -1,40 +1,32 @@
-# Recorded results
+# Recorded repairs
 
-[Video](../demo/FixLens-Walkthrough.mp4) · [AI log](AI_LOG.md) · [Attempt export](evidence/recording.json) · [Revision IDs](evidence/revisions.json)
+[README](../README.md) · [AI log](AI_LOG.md) · [Raw attempt data](evidence/recording.json) · [Git revisions](evidence/revisions.json)
 
-## The reviewed run
+The reviewed run started at `d437d58` on the `review-demo` branch. The main branch contains the repair history and still opens with the original bugs.
 
-The browser opened the seeded cart at `1f290e6`. The standalone local repair engine classified each marked issue and searched a constrained set of expressions. Each successful repair changed exactly one source file. The recording ends after the last repair is undone.
-
-| Report | What the verifier observed | Recorded attempt time | Commit |
+| Report | Observed result | Time | Commit |
 | --- | --- | ---: | --- |
-| 1 · Contrast | The total on white improved from 1.40 to 13.97. | 3,187 ms | `ed8fd9e` |
-| 2 · Quantity | Two headphones produce ₹3,996 in the basket. Three produce ₹5,295. | 3,603 ms | `46b738e` |
-| 3 · Ambiguity | The note lacked an expected result. No edit was proposed. | No repair attempt | None |
-| 4 · Delivery | The strict comparison failed for a net order of ₹3,600. The inclusive rule passed. | 8 ms + 3,668 ms | `02fea7f` |
-| Undo | Git restored the full tree from immediately before the delivery edit. | Outside repair timing | `b9154c3` |
+| [Total contrast](evidence/report-1.png) | `#d4dae5` changed to `#2c2c2c`. Contrast on white rose from 1.40 to 13.97. | 3,187 ms | `c61dc7d` |
+| [Quantity](evidence/report-2.png) | `price * quantity` produced ₹3,996 for two pairs and ₹5,295 for three. | 3,603 ms | `a2f4a00` |
+| [Unclear report](evidence/report-3.png) | The marked product name gave no evidence of a supported bug. The worker requested details. | No attempt | None |
+| [Delivery](evidence/report-4.png) | The first proposal missed equality. The retry passed at ₹3,600 and charged ₹99 at ₹3,596. | 8 + 3,668 ms | `ef4c159` |
+| Undo | Git restored the tree immediately before the delivery change. | Excluded | `55c6a5f` |
 
-**Median of three verified repairs** was 3.603 seconds. The check sums attempt times for each repaired report, including a rejected attempt. Times cover proposal, verification, build and commit, excluding queue delay and browser reload. Provider cost was ₹0. This small sample measures a single local recording.
+The fourth report ends with status `reverted` because the walkthrough finishes by undoing that repair. Its two attempts and original commit remain in the database export.
 
-## Verify independently
+## Reproduce the checks
+
+Run these commands from the project root after setup. They inspect the saved history without switching branches.
 
 ```sh
 npm run verify:demo
-git log --oneline 1f290e6..b9154c3
-git show ed8fd9e
-git show 46b738e
-git show 02fea7f
-git diff --exit-code 46b738e b9154c3
+git log --oneline d437d58..55c6a5f
+git show ef4c159 -- frontend/src/shop/pricing.js
+git diff --exit-code a2f4a00 55c6a5f
 ```
 
-The [replay script](../scripts/verify-demo.mjs) reads the four exported reports and their Git objects. It checks the failing baseline, applies each saved expression in memory, reruns the calculation or color check and compares the accepted text with the commit. It also verifies the undo tree and that no commit intervened for report 3. It does not call a remote model or change your branch. Run `npm run test:e2e` for an independent browser run.
+The final command should print nothing and exit successfully. It compares the entire tree after undo with the tree just after the quantity fix.
 
-## Prior run and unsuccessful probe
+## Other runs
 
-- [Earlier recording](evidence/first-run.json) used `79bad4c` as the baseline. `recorded-demo` contains `dabc911`, `2920943`, `65083c0` and undo `42f21fa`. Review found that its [third mark](evidence/first-mark.png) missed the product title. The new run measures the text itself and records both candidate expressions.
-- [Codex CLI probe](evidence/codex-probe.json) stopped before a proposal. The application marked the report failed. Follow-up CLI diagnostics showed a read-only file system during initialization. The probe was independent of both recorded runs and its initial report ID belongs to a different database.
-- The two runs have separate histories, `recorded-demo` and `review-demo`. Both are ancestors of `main`. The merges retained the seeded main tree so a new reviewer can reproduce the bugs. No timestamps or existing repair commits were rewritten.
-
-## Reading the export
-
-The database stores the latest status of each report. Undo overwrites the fourth report's status and latest message but retains the fix hash and attempts. A null requested model means that no model name was recorded. A null commit indicates that a report produced no edit. The JSON and PNG files come from the synthetic demo cart only. No private database, session credentials or hidden model reasoning are included.
+The [earlier recording](evidence/first-run.json) used `recorded-demo`. The [separate Codex attempt](evidence/codex-probe.json) ended after 7.981 seconds without a proposal or commit. Follow-up diagnostics identified a read-only CLI home. Neither run contributes to the three-fix median.
