@@ -56,7 +56,12 @@ async function repair(job: Report) {
   let feedback = ''
   for (let i = 0; i < config.MAX_ATTEMPTS; i++) {
     const start = Date.now()
-    const attempt = { ms: 0, result: '', expression: '' }
+    const attempt = {
+      ms: 0,
+      result: '',
+      expression: '',
+      requestedModel: config.REPAIR_AGENT === 'codex' ? config.CODEX_MODEL || null : null,
+    }
     job.attempts.push(attempt)
     const dir = mkdtempSync(join(runtime, 'build-'))
     try {
