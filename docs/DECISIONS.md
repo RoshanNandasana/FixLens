@@ -1,30 +1,27 @@
-# Decisions and limits
+# Decisions and limitations
 
-## One report, one verified change
+[Project](../README.md) · [AI log](AI_LOG.md) · [Recorded results](RUN.md)
 
-1. The browser captures the cart with locally bundled fonts and original product drawings. Canvas pointer coordinates map back to the order summary. The report includes the marked PNG, note and region.
-2. Express checks origin, payload size, note, region, PNG dimensions, encoding and visible pen color. SQLite stores the image and report together. Server-sent events push snapshots so reconnecting clients see the complete queue.
-3. A small nearest-neighbour classifier compares words with labelled examples. Low confidence, disagreement with the marked region or an already-passing check ends the job without edits.
-4. The worker asks one provider for a candidate. The local provider searches expressions against examples. Codex gets only a fixed symptom description, the screenshot, the relevant code and possible verifier feedback. Raw notes never become shell commands or model instructions.
-5. The server chooses a fixed source path and expression slot. A six-digit color or a bounded arithmetic expression passes through a syntax allowlist. Calls, property access, imports, arbitrary paths and assignments are rejected.
-6. A failing baseline must become a passing regression. Vite overlays the candidate source during a separate build. Playwright opens it with intercepted local resources and checks the rendered result. The server commits the single file only after the checks pass, switches the served build and announces a revision. The browser reloads on a new revision and defers this while a mark is being drawn.
-7. Undo runs only while idle. It validates the previous file, builds it, runs Git revert and reloads. The original repair remains in history.
+## What shaped the implementation
 
-## Why these choices
+| Decision | Alternative considered | Reason and consequence |
+| --- | --- | --- |
+| Store the queue and report history in SQLite. | Use Redis plus a second database. | One atomic update claims the oldest waiting report. A single local worker keeps Git changes in order. |
+| Push progress over server-sent events. | Use Socket.IO for both directions. | Reports and undo already use HTTP. On reconnect, the stream sends a full snapshot. |
+| Let the agent return a color or arithmetic expression. | Give the agent write access to the repository. | The server fixes the destination and controls the tests. This restricts the number of issues the agent can handle. |
+| Build the candidate separately. | Edit a Vite development server in place. | A bad candidate stays out of the visible cart. A passing candidate gets a commit and a reload. Verification adds a few seconds. |
+| Give the agent one failed check for a retry. | Keep asking until an answer passes. | The delivery boundary offers a useful counterexample. Two proposals bound the work and preserve the first failure. |
+| Use Git revert for undo. | Reset the branch to an older revision. | Reviewers can inspect both the repair and its reversal. Undo waits for an idle queue. |
 
-- **SQLite over Redis and MongoDB.** The assignment runs on one laptop. One atomic database update claims the oldest waiting ID. The database also survives reloads and restarts.
-- **Server-sent events over Socket.IO.** Reports and undo use HTTP requests. The progress stream only needs server-to-browser messages.
-- **Separate JSX and CSS over a component framework.** Components are small, names match the folders and the editable color lives in one isolated file.
-- **Expression changes over broad file access.** The worker can never nominate a path or rewrite the tests. The smaller grammar limits what it can repair.
-- **A real build over dev-server hot reload.** Users keep seeing the previous working page during verification. Automatic development updates would risk showing an unchecked patch.
+## Known issues
 
-## Known limits
+- **Scope.** The offline engine recognizes three English symptom categories. It uses the region of the pen mark and the note. It does not interpret screenshot pixels with a vision model. An unsupported region or unclear note gets a request for detail.
+- **Order matters.** The seeded quantity defect masks the delivery problem. Repair quantity first and restore the sample quantities before testing delivery.
+- **Local use.** Run one server in a trusted, clean checkout. No user accounts, remote deployment, distributed locks or automated retention policy are included. SQLite keeps notes and screenshots on disk.
+- **Recovery.** Waiting reports survive a restart. An interrupted repair is marked failed unless its matching commit is already at the tip. Git and SQLite cannot commit atomically. A crash during a write or undo may require inspection.
 
-- This is a local prototype for a single trusted machine. Run one server per checkout. No accounts, cross-machine locking, public rate limits, data retention policy or remote deployment are included.
-- The English classifier and three repair regions are intentionally narrow. The screenshot is visual context for Codex. The offline search uses the pen location and symptom label, without vision inference. The server trusts the region as a hint and independently checks the source.
-- Use the seeded cart for the demo. Fix quantity before delivery. The browser tests use the initial catalog, while the active browser preserves its quantities.
-- An interrupted job is marked failed on restart unless its repair commit is already present at HEAD. Waiting jobs resume. SQLite and Git are separate stores. An unexpected stop during a write or revert can require manual inspection. No automated destructive reset is used.
-- A paid provider needs an account-side budget. The CLI adapter depends on the installed CLI flags and a writable home. Run with a dedicated local account, a clean working tree and no sensitive data in the cart. Never expose this service through a public tunnel.
-- The offline search is finite. Codex calls have a wall-clock limit and Playwright uses operation timeouts. A hung external build or Git process is outside the model timeout.
-- Improvements would include multilingual symptom data, more visual checks, report retention controls and a separate disposable operating-system sandbox for general-purpose edits.
+## Unfinished work
 
+The live Codex invocation failed during initialization in the build environment. Its CLI home was read-only. The model identity, successful repair time and cost for that mode remain unverified. A provider spending limit must be set on the account. The application enforces a per-invocation timeout and attempt cap. External build and Git commands have no overall watchdog.
+
+The next changes would be a wider set of visual checks, more language examples, and recovery tests that interrupt the worker between a Git write and a database update.

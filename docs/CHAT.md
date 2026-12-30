@@ -26,3 +26,31 @@ Assistant excerpts
 
 The machine-readable coding prompt is defined in `backend/src/agent/contract.ts`. The recorded local run used a structured task object and examples instead of a language-model prompt.
 
+
+## Case review
+
+> all things is implemented?
+
+The attached image listed the four required scenarios.
+
+Assistant excerpt
+
+> All four scenarios are implemented and tested using the offline repair engine.
+
+The response also distinguished the unverified Codex CLI integration from the local run.
+
+## Submission review
+
+The prompt listed the five submission requirements from the assessment and requested a review. Relevant excerpt follows.
+
+> all this is implemented? perfectly like best github and i want perfect company level ai logs
+
+Assistant excerpts
+
+> I found three real repair commits, a separate undo commit and the original SQLite records. The recording shows the offline engine catching a mistake at exactly ₹3,600.
+
+> I spotted a problem in the first recording. The circle for “This looks wrong” landed beside the product name. I’ll re-record the walkthrough with the title clearly marked and show both delivery formulas in History, so a reviewer can see why the first one failed.
+
+## Scope of this record
+
+These excerpts cover the exchanges that influenced the implementation and its presentation. The [in-app report export](evidence/recording.json) records a different interaction, between the browser and the offline repair worker. An original platform export or screenshots of the development chat are still outstanding.

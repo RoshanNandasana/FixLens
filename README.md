@@ -1,10 +1,16 @@
-# FixLens · a cart that repairs its own code
+# FixLens
 
-Forma is a single-page React shop with three deliberately broken rules. Circle one issue, describe it, and watch the worker propose a source edit. An independent verifier checks the original failure and the proposed result. Passing changes produce a Git commit and a browser reload. Use **History → Repair details** to inspect an attempt.
+A shopper circles a bug on a screenshot. FixLens proposes a small source change, tests it in Chromium, commits it and reloads the cart. A failed check keeps the previous page live.
 
-## Run locally
+[Watch the 3:25 walkthrough](demo/FixLens-Walkthrough.mp4) · [AI log](docs/AI_LOG.md) · [Decisions and limits](docs/DECISIONS.md) · [Recorded results](docs/RUN.md) · [Video prompts](docs/VIDEO.md)
 
-Use **Node.js 24.12 or newer**, npm and Git. Extract the complete ZIP into a writable folder. Open a terminal in the folder containing this README. The same commands work in PowerShell and Bash.
+![The shopper marks a delivery charge that ignores the discount](docs/evidence/report-4.png)
+
+The cart above shows why the order of operations matters. ₹3,996 qualifies for a ₹400 discount. That leaves ₹3,596, four rupees below free delivery. The first proposed fix worked for this cart but failed for a different customer spending exactly ₹3,600.
+
+## Run the cart
+
+Use **Node.js 24.12 or later**, npm and Git in a writable checkout. Start from a Git clone or the supplied ZIP with its history bundle. Run these commands in the folder containing this README.
 
 ```sh
 npm ci
@@ -13,68 +19,59 @@ npx playwright install chromium
 npm run demo
 ```
 
-Open [127.0.0.1:4100](http://127.0.0.1:4100). The demo uses a small offline repair agent. It makes real changes to this checkout. Start in a fresh extraction with a clean Git working tree. The faint total and incorrect numbers are deliberate.
+Open [the local cart](http://127.0.0.1:4100). No API key or database service is required for the recorded mode. A successful report changes a tracked source file and makes a local Git commit. Commit any work in progress before testing.
 
-- Setup creates missing environment files and restores the Git history from `history.bundle` if this is a ZIP extraction. It leaves existing Git checkouts alone.
-- Chromium is used to test candidate builds. If the download is blocked, point `CHROMIUM_PATH` in `backend/.env` to a compatible installed Chromium or Chrome executable. On Linux the browser may also need system libraries.
-- Both the UI and API run through Express. No database server, Redis, hosting account or additional frontend terminal is needed.
-- **Reset cart** restores quantities. **Undo last fix** actually reverts code. To repeat all cases, use a fresh extraction or undo the three repairs in reverse order.
-- The ZIP includes a captioned browser recording under `demo/`. The separate Git branch `recorded-demo` holds the actual fixes from that run. Use `git log --oneline --all --graph` to inspect it without switching branches.
+Setup creates missing environment files from [frontend defaults](frontend/.env.example) and [backend defaults](backend/.env.example). It restores Git history on a fresh ZIP extraction. An existing checkout keeps its history. If the browser download is unavailable, set `CHROMIUM_PATH` in `backend/.env` to a compatible local Chromium executable.
 
-## Run with Codex
+## Reproduce the four reports
 
-1. Use the native Codex CLI on your PATH. Check `codex --version`, `codex exec --help` and `codex login status`. Sign in locally if needed. Windows users can use WSL with Git, Node, Codex and Chromium installed in the same environment.
-2. Check your account access and set a spending limit before using paid tools. If you lack a suitable coding agent, the assignment asks you to contact the company before starting.
-3. In `backend/.env`, keep `REPAIR_AGENT=codex`. Set `CODEX_MODEL` to an image-capable model available to your account, or leave it blank to use the CLI default. The CLI ignores user config for isolation. Never add credentials to frontend variables.
-4. Stop the demo, use a fresh seeded checkout, then run `npm start`. The footer identifies the active mode. Use the same reports below. A CLI failure remains visible as **Not fixed**. There is no automatic switch to local mode.
+Click **Report a bug**, circle one value, enter the note and send. Open **History → Repair details** for the proposed expression, verification result and duration. On a phone, use **Zoom to order summary** for the amounts.
 
-The CLI receives a re-encoded screenshot, the relevant source file and a symptom label derived from the note. Its response must contain an expression, action and explanation. It has no role in deciding whether its own proposal passed. The configured default is 90 seconds per Codex invocation and at most two attempts, with a retry only after a failed regression. There is no project-side dollar meter. Actual cost depends on the account and model.
+| Mark | Enter this note | Expected behavior |
+| --- | --- | --- |
+| [Faint total](docs/evidence/report-1.png) | I can barely read the total on the white background. | Contrast on white improves from 1.40 to 13.97. The amount stays the same. |
+| [Subtotal](docs/evidence/report-2.png) | The subtotal ignores the quantity of headphones. | ₹2,697 becomes ₹3,996. Increase the headphones to three and expect ₹5,295. Then click **Reset cart**. |
+| [Product name](docs/evidence/report-3.png) | This looks wrong | A request for detail appears. No patch, commit or reload occurs. |
+| [Free delivery](docs/evidence/report-4.png) | Delivery should cost 99 after discount. | The first proposal fails the exact threshold test. The retry charges ₹99 on this order. The total becomes ₹3,695. |
 
-**Verification scope.** The recorded mode uses a nearest-example text classifier and a bounded symbolic program search. It runs fully locally at zero provider cost. Three verified repairs took about 3.5–4 seconds each in the recorded run. It is a specialized repair engine, not a general-purpose language model. The Codex CLI started in the build environment but hit a read-only CLI home before inference. No successful Codex run or remote cost has been measured here. Confirm a real run on the machine you plan to use and record the selected model, time and cost in your submission.
+**Undo last fix** reverts the most recent change with a new commit. **Reset cart** only restores quantities. To repeat the demonstration, undo the three fixes in reverse order or use a clean clone.
 
-## Reproduce the four cases
+## Which agent runs?
 
-Click **Report a bug**, draw a small circle around the indicated value, enter the note, then **Send report**. On mobile you can zoom into the order summary. Keep the original quantities for delivery. Use one mark per report.
-
-| Case | Circle | Suggested note | Check |
+| Mode | Method | Time per verified repair | Provider cost |
 | --- | --- | --- | --- |
-| 1 · Visual | The pale amount next to Total | I can barely read the total on the white background. | Darker text, contrast ≥ 4.5 to 1 on white. |
-| 2 · Logic | Amount next to Subtotal | The subtotal ignores the quantity of headphones. | ₹2,697 becomes ₹3,996. Increase headphones to three for ₹5,295, then reset the cart. |
-| 3 · Unclear | Arc Headphones title | This looks wrong | The worker asks for detail, leaves files unchanged and creates no commit. |
-| 4 · Agent mistake | Free next to Delivery | Delivery should cost 99 after discount. | ₹3,996 − ₹400 = ₹3,596. The fee becomes ₹99 and the total ₹3,695. Open Repair details. |
+| `npm run demo` · recorded | Nearest-example text classifier and a bounded search over colors and arithmetic expressions. No hosted language model runs. | 3.603 seconds median for three repairs, 3.187–3.676 seconds observed | ₹0 |
+| `npm start` · Codex CLI | `codex exec` with an image-capable model selected by `CODEX_MODEL`, or the CLI default if blank | No completed inference in the test environment | Unmeasured |
 
-In offline mode the search considers strict and inclusive thresholds. The first rule fits the original examples but fails the independent ₹4,000 − ₹400 test. The counterexample narrows the next search. Codex may choose the correct boundary immediately. Document its actual outcome.
+The recorded time includes failed attempts, build and browser checks. It excludes queue time. The **offline agent** uses the mark position and note, with a fixed set of candidate operations. It can address only three regions. The [Codex probe](docs/evidence/codex-probe.json) failed during startup because the CLI home was read-only. The app reported the failure and created no commit.
 
-## Check the project
+### Optional Codex run
+
+1. Install a native Codex CLI on the same PATH as Node and Git. Check `codex --version`, `codex exec --help` and `codex login status`. Use a writable CLI home. On Windows, WSL is an option if all three tools and Chromium run there.
+2. Set an account spending limit before paid use. Use the sample catalog without private data. The CLI gets a PNG, one relevant source file and a fixed symptom description. The raw note stays in the local report database.
+3. Stop demo mode. In a clean checkout, set `REPAIR_AGENT=codex` in `backend/.env`, optionally pin an accessible image-capable model with `CODEX_MODEL`, and run `npm start`.
+4. Check the footer for **Codex mode**. A failed invocation stays visible. The app allows 90 seconds per invocation by default and at most two proposals. The second is allowed after a failed regression check. A remote model may solve the threshold on its first try.
+
+## How a repair reaches the browser
+
+1. React captures the cart. The annotation canvas maps the mark to a region. [Validation](backend/src/validation/report.ts) checks the PNG and note before SQLite stores the report.
+2. The [worker](backend/src/services/queue.ts) processes the oldest waiting report. Server-sent events update connected tabs. A reconnect restores the full snapshot.
+3. The [classifier](backend/src/agent/diagnose.ts) checks the note against the region. A failing baseline is required. The agent proposes a replacement for one server-selected expression.
+4. A [syntax check](backend/src/validation/patch.ts) restricts the edit. The [verifier](backend/src/services/verify.ts) runs independent checks and builds a candidate that Playwright can inspect before publication.
+5. The server [commits one file](backend/src/services/git.ts), switches the served build and publishes a new revision. Clients reload and keep their cart quantities.
+
+## Verify the claims
 
 ```sh
 npm run check
 npm test
+npm run verify:demo
+npm run build
 npm run test:e2e
 ```
 
-The browser suite creates a disposable Git clone on port 4328, exercises all four cases, submits a duplicate during a repair, checks persisted history and verifies a real revert. It leaves your checkout alone. The test uses the offline provider. Run one instance at a time.
+- `verify:demo` checks the saved proposals against the recorded Git objects. Use a full clone with history. The script compares the undo with the exact earlier file tree.
+- `test:e2e` uses a disposable Git clone on port 4328. It tests screenshot drawing, duplicate reports, all four outcomes, reload, undo and mobile width. It runs locally without Codex access.
+- `npm run log:export` saves timings, statuses and commit references under `.runtime/`. Add `-- --include-text` for a private copy with notes, outputs and expressions. Review and redact that copy before sharing. Neither export includes images or credentials from environment files.
 
-## Where to look
-
-| Directory | Responsibility |
-| --- | --- |
-| `frontend/src/components` | CartItem, OrderSummary, BugReport, History and Dialog, each with local styles |
-| `frontend/src/hooks` | Cart persistence and live report stream |
-| `frontend/src/shop` | Sample catalog, line amount, delivery fee and total color |
-| `backend/src/routes` and `controllers` | HTTP endpoints, image retrieval and progress events |
-| `backend/src/database` | SQLite persistence and FIFO job claims |
-| `backend/src/agent` | Symptom classification, prompt contract, CLI adapter and local search |
-| `backend/src/validation` | Upload, note and source expression validation |
-| `backend/src/services` | Queue, checks, publication and Git |
-| `tests` | Independent regression checks and Playwright flow |
-
-Read [decisions and limits](docs/DECISIONS.md), [AI log](docs/AI_LOG.md), [video notes](docs/VIDEO.md) and [recorded results](docs/RUN.md).
-
-
-## Submission checklist
-
-- Review every change and be ready to explain or modify it live. Use your own observations for the engineering decisions.
-- Confirm your chosen agent meets the employer's requirements. For a Codex demonstration, record the actual behavior of the model and include the new repair commits.
-- Add redacted original chat screenshots or exported chats to the AI log. Remove personal information and any credentials. Never commit the runtime database or environment files.
-- Share the video and the full Git repository, including both `main` and `recorded-demo` and the `cart-seed` tag. A ZIP upload to a fresh Git repository alone would omit the repair history. Provide direct links to the README, decisions and AI log. No external uploads or submissions are performed by this project.
+The main branch retains the planted defects and the real repair commits in its history. See [the evidence guide](docs/RUN.md) to inspect them without changing your checkout.
