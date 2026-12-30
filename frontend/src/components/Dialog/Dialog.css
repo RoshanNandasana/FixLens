@@ -1,8 +1,37 @@
-dialog{border:0;border-radius:20px;width:min(510px,94vw);max-height:93dvh;padding:24px;color:inherit;box-shadow:0 25px 100px #17182c26}
-dialog.wide{width:min(900px,95vw)}
-dialog::backdrop{background:#0e142a76;backdrop-filter:blur(4px)}
-body:has(dialog[open]){overflow:hidden}
-.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-dialog p{color:var(--sub);line-height:1.55}
-dialog .primary{margin-top:15px}
-@media(max-width:600px){dialog{padding:17px}}
+dialog {
+  border: 0;
+  border-radius: 20px;
+  width: min(510px, 94vw);
+  max-height: 93dvh;
+  padding: 24px;
+  color: inherit;
+  box-shadow: 0 25px 100px #17182c26;
+}
+dialog.wide {
+  width: min(900px, 95vw);
+}
+dialog::backdrop {
+  background: #0e142a76;
+  backdrop-filter: blur(4px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+dialog p {
+  color: var(--sub);
+  line-height: 1.55;
+}
+dialog .primary {
+  margin-top: 15px;
+}
+@media (max-width: 600px) {
+  dialog {
+    padding: 17px;
+  }
+}
