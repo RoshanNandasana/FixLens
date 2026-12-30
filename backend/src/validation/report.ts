@@ -24,14 +24,3 @@ export function imageBytes(data:string){
  }catch{throw new PublicError('Draw a clear mark on a valid PNG screenshot, up to 8.5 megapixels.')}
 }
 
-// Only a fixed symptom category crosses the trust boundary. The original note stays local.
-export function classify(zone:string,note:string): Target|null {
- const cues:Record<Target,RegExp>={
-  contrast:/contrast|pale|light|read|visible|faint|invisible|white|colour|color|dark|blends|washed out/i,
-  quantity:/quantity|quantities|count|multiply|unit|subtotal|twice|sum|adds? up|items?|pieces?|ignores? the second/i,
-  delivery:/shipping|delivery|after discount|threshold|free|fee|courier/i
- }
- if(zone==='other'||!Object.hasOwn(cues,zone))return null
- const target=zone as Target
- return cues[target].test(note) ? target : null
-}

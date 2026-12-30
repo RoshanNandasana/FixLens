@@ -3,7 +3,7 @@
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;line-height:22px;color:var(--sub)}
 .row b{color:var(--ink);font-weight:600}
 .row em,.row b.green{color:#107353}
-.row em{background:#ecf9f4;border-radius:6px;padding:3px 6px;font:600 12px inherit;font-style:normal;font-size:12px;margin-left:4px}
+.row em{background:#ecf9f4;border-radius:6px;padding:3px 6px;font-weight:600;font-style:normal;font-size:12px;margin-left:4px}
 .order-total{margin:16px 0 12px;padding:23px 0 14px;border-top:1px dashed #d9dde6;font-weight:700;color:var(--ink);font-size:18px}
 .order-total strong{font-size:26px;letter-spacing:-1px}
 .review{width:100%;background:#171d30;color:white;padding:16px;border-radius:12px;font-weight:650;gap:12px}

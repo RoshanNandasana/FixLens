@@ -19,7 +19,7 @@ export function localSearch({target,feedback,current}:Task):Proposal {
  }
  if(target==='delivery'){
   const samples=[[3996,400,99],[4500,450,0],[3500,350,99]]
-  if(feedback)samples.push([4000,400,0])
+  const counterexample=feedback.match(/Delivery for (\d+) minus (\d+) should be (\d+)/); if(counterexample)samples.push(counterexample.slice(1).map(Number))
   for(const net of [false,true]){
    for(const inclusive of [false,true]){
     if(samples.every(([subtotal,discount,expected])=>{
