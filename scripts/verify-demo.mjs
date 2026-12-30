@@ -8,6 +8,9 @@ import { classify } from '../backend/src/agent/diagnose.ts'
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trimEnd()
 const evidence = (name) => JSON.parse(readFileSync('docs/evidence/' + name + '.json', 'utf8'))
+const video = 'demo/FixLens-Walkthrough.mp4'
+git('ls-files', '--error-unmatch', video)
+assert.equal(readFileSync(video).toString('ascii', 4, 8), 'ftyp', 'Missing MP4 recording')
 const reports = evidence('recording')
 const { start, undo } = evidence('revisions')
 
