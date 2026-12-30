@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "submittedUTC": "2026-12-30T15:59:28.884Z",
+    "region": "contrast",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "fixed",
+    "commit": "dabc91154bfa6055f6ed0b1ee58ca623a3cc7bf6",
+    "attempts": [
+      {
+        "ms": 3650,
+        "result": "Regression and browser checks passed."
+      }
+    ],
+    "attemptMs": 3650,
+    "note": "I can barely read the total on the white background.",
+    "lastMessage": "The light amount blends into white. Darken the total for readability."
+  },
+  {
+    "id": 2,
+    "submittedUTC": "2026-12-30T16:00:02.368Z",
+    "region": "quantity",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "fixed",
+    "commit": "2920943e953dce0520c28db3032f588a7d3bf567",
+    "attempts": [
+      {
+        "ms": 4003,
+        "result": "Regression and browser checks passed."
+      }
+    ],
+    "attemptMs": 4003,
+    "note": "The subtotal ignores the quantity of headphones.",
+    "lastMessage": "The subtotal used one unit per row. Calculate each line using the unit price and quantity."
+  },
+  {
+    "id": 3,
+    "submittedUTC": "2026-12-30T16:00:31.979Z",
+    "region": "other",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "failed",
+    "commit": null,
+    "attempts": [],
+    "attemptMs": 0,
+    "note": "This looks wrong",
+    "lastMessage": "Please circle the subtotal, delivery fee or faint total and describe the expected result. No code changed."
+  },
+  {
+    "id": 4,
+    "submittedUTC": "2026-12-30T16:00:53.137Z",
+    "region": "delivery",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "reverted",
+    "commit": "65083c0cf5c8babd77989ab053a37f5d9a9b96ec",
+    "attempts": [
+      {
+        "ms": 8,
+        "result": "Delivery for 4000 minus 400 should be 0."
+      },
+      {
+        "ms": 3523,
+        "result": "Regression and browser checks passed."
+      }
+    ],
+    "attemptMs": 3531,
+    "note": "Delivery should cost 99 after discount.",
+    "lastMessage": "Reverted with a new Git commit."
+  }
+]

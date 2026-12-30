@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "submittedUTC": "2026-12-30T15:55:11.470Z",
+    "region": "contrast",
+    "mode": "codex",
+    "requestedModel": null,
+    "status": "failed",
+    "commit": null,
+    "attempts": [
+      {
+        "ms": 7981,
+        "result": "Codex stopped without a result. Check CLI version, login, model access and quota."
+      }
+    ],
+    "attemptMs": 7981,
+    "note": "I can barely read the total amount on the white background.",
+    "lastMessage": "Codex stopped without a result. Check CLI version, login, model access and quota."
+  }
+]

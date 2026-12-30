@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "submittedUTC": "2026-12-30T16:19:22.136Z",
+    "region": "contrast",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "fixed",
+    "commit": "ed8fd9e814f5cce7b10bc99e0fc47c210c410d4f",
+    "attempts": [
+      {
+        "ms": 3187,
+        "result": "Regression and browser checks passed.",
+        "expression": "#2c2c2c"
+      }
+    ],
+    "attemptMs": 3187,
+    "note": "I can barely read the total on the white background.",
+    "lastMessage": "The light amount blends into white. Darken the total for readability."
+  },
+  {
+    "id": 2,
+    "submittedUTC": "2026-12-30T16:19:55.450Z",
+    "region": "quantity",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "fixed",
+    "commit": "46b738efb6aef3b2efa566635c181d013a466df3",
+    "attempts": [
+      {
+        "ms": 3603,
+        "result": "Regression and browser checks passed.",
+        "expression": "price * quantity"
+      }
+    ],
+    "attemptMs": 3603,
+    "note": "The subtotal ignores the quantity of headphones.",
+    "lastMessage": "The subtotal used one unit per row. Calculate each line using the unit price and quantity."
+  },
+  {
+    "id": 3,
+    "submittedUTC": "2026-12-30T16:20:24.288Z",
+    "region": "other",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "failed",
+    "commit": null,
+    "attempts": [],
+    "attemptMs": 0,
+    "note": "This looks wrong",
+    "lastMessage": "Please circle the subtotal, delivery fee or faint total and describe the expected result. No code changed."
+  },
+  {
+    "id": 4,
+    "submittedUTC": "2026-12-30T16:20:45.328Z",
+    "region": "delivery",
+    "mode": "local",
+    "requestedModel": null,
+    "status": "reverted",
+    "commit": "02fea7f0f0cfbaeb088952c1e731c48e738bcdec",
+    "attempts": [
+      {
+        "ms": 8,
+        "result": "Delivery for 4000 minus 400 should be 0.",
+        "expression": "subtotal - discount > 3600 ? 0 : 99"
+      },
+      {
+        "ms": 3668,
+        "result": "Regression and browser checks passed.",
+        "expression": "subtotal - discount >= 3600 ? 0 : 99"
+      }
+    ],
+    "attemptMs": 3676,
+    "note": "Delivery should cost 99 after discount.",
+    "lastMessage": "Reverted with a new Git commit."
+  }
+]

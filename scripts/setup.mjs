@@ -14,6 +14,7 @@ if (!existsSync('.git')) {
       'fetch',
       'history.bundle',
       'recorded-demo:refs/heads/recorded-demo',
+      'review-demo:refs/heads/review-demo',
       'refs/tags/cart-seed:refs/tags/cart-seed',
     )
   } else {
