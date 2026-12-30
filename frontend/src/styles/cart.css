@@ -1,0 +1,30 @@
+.container{width:min(1160px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.brand,.title,footer,.connection{display:flex;align-items:center}
+nav{height:82px;gap:12px}
+.brand{margin-right:auto;gap:7px;font-size:27px;letter-spacing:-1.5px;font-weight:800}
+.brand img{width:37px}
+.history small{background:#eeedff;color:var(--accent);border-radius:6px;padding:2px 6px}
+.title{padding:50px 0 28px;gap:14px}
+.title>svg{display:none}
+h1{font-size:38px;letter-spacing:-1.7px;line-height:1.2}
+.title span{color:#5042cf;background:#edebff;font-weight:650;font-size:13px;padding:6px 12px;border-radius:30px}
+.reset{margin-left:auto;color:var(--sub);font-size:14px}
+.reset svg{width:16px}
+.reset:hover{color:var(--accent)}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
+.card{background:white;border-radius:20px;border:1px solid var(--line);box-shadow:0 3px 8px #1a235204,0 1px 2px #141b3704}
+.products{padding:0 26px}
+.headings{display:grid;grid-template-columns:1fr 108px 90px 32px;gap:20px;color:var(--sub);border-bottom:1px solid var(--line);padding:21px 0 18px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.headings span:nth-child(2){text-align:center}
+.headings span:last-child{text-align:right}
+footer.container{padding:24px 0 32px;justify-content:space-between;gap:12px;font-size:13px;color:var(--sub)}
+.connection{gap:7px;white-space:nowrap}
+.connection svg{color:var(--accent)}
+.connection i{background:#c87d37;border-radius:50%;width:7px;height:7px;margin-left:6px}
+.connection .online{background:#21ad79}
+.progress{min-width:0;text-align:left}
+.progress span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:1120px){.columns{grid-template-columns:minmax(0,1fr) 324px;gap:16px}.headings{grid-template-columns:1fr 108px 76px 30px;gap:12px}.products{padding:0 18px}}
+@media(max-width:970px){.columns{grid-template-columns:1fr}.title{padding:32px 0 20px}.container{max-width:740px}}
+@media(max-width:660px){.headings{display:none}.title{gap:9px}.title span{padding:5px 9px;font-size:12px}h1{font-size:29px}nav{height:70px;gap:7px}.brand{font-size:21px;gap:3px}.brand img{width:26px}nav button.primary,nav .history{font-size:12px;min-height:38px;padding:0 9px;gap:5px}.history>svg{display:none}nav svg{width:16px}.reset{font-size:12px}.products{padding:0 14px}footer.container{flex-direction:column;align-items:start}.progress{width:100%;justify-content:start}.card{border-radius:16px}}

@@ -1,0 +1,17 @@
+:root{--ink:#171d30;--sub:#626b80;--line:#e5e8ef;--accent:#5545e9;font-family:'DM Sans Variable',sans-serif;color:var(--ink);background:#f8f9fc;font-size:15px;font-synthesis:none}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul{margin:0;padding:0}
+h2{font-size:22px;letter-spacing:-.75px}
+button{font:inherit;font-weight:600;color:inherit;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;transition:background .16s}
+button:disabled{cursor:default;opacity:.48}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #918aff;outline-offset:3px}
+svg{width:18px;height:18px;stroke-width:1.85;flex-shrink:0}
+.primary,.secondary{font-size:14px;padding:0 17px;min-height:43px;border-radius:11px}
+.primary{background:var(--accent);color:white;box-shadow:0 2px 4px #3424c21c}
+.primary:hover:enabled{background:#4332d2}
+.secondary{border:1px solid #dfe2eb;background:white}
+.icon{width:34px;height:34px;border-radius:9px}
+.secondary:hover,.icon:hover,.quantity button:hover:enabled{background:#f2f3fa}
+[role=alert]{color:#ae354d;margin:10px 0}
+.empty{display:grid;justify-items:center;gap:16px;padding:50px 20px;text-align:center}
+.empty svg{width:32px;height:32px;color:var(--accent)}
