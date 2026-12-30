@@ -2,6 +2,7 @@ export async function capturePage() {
   const { toCanvas } = await import('html-to-image')
   await document.fonts.ready
   const page = document.querySelector('#store')
+  await Promise.all(Array.from(page.querySelectorAll('img'), (image) => image.decode()))
   const targets = Array.from(page.querySelectorAll('[data-zone]'), (element) => {
     const rect = element.getBoundingClientRect()
     return {

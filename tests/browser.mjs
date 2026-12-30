@@ -13,6 +13,32 @@ mkdirSync('.runtime', { recursive: true })
 const root = mkdtempSync(resolve('.runtime/test-'))
 const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: root, encoding: 'utf8' }).trim()
 execFileSync('git', ['clone', '--quiet', '--no-local', '.', root])
+// Reinstall the original two seeded files only inside this disposable test clone.
+try {
+  run('git', 'rev-parse', '--verify', 'cart-seed')
+  run(
+    'git',
+    'restore',
+    '--source=cart-seed',
+    '--',
+    'frontend/src/shop/pricing.js',
+    'frontend/src/shop/total.css',
+  )
+  if (run('git', 'status', '--porcelain', '--untracked-files=no')) {
+    run(
+      'git',
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@localhost',
+      'commit',
+      '-am',
+      'Seed the disposable test cart',
+    )
+  }
+} catch (error) {
+  if (!String(error).includes('rev-parse')) throw error
+}
 const port = 4328
 const url = 'http://127.0.0.1:' + port
 const server = spawn(process.execPath, ['backend/src/server.ts'], {

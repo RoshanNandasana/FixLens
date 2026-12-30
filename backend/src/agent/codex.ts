@@ -10,7 +10,13 @@ export async function codex(task: Task, source: string, png: Uint8Array) {
   const cwd = mkdtempSync(join(tmpdir(), 'fixlens-'))
   try {
     writeFileSync(join(cwd, 'report.png'), png)
-    const schema = z.toJSONSchema(proposal)
+    const schema = z.toJSONSchema(
+      z.strictObject({
+        action: z.enum(['replace', 'clarify']),
+        expression: z.string(),
+        explanation: z.string(),
+      }),
+    )
     delete schema.$schema
     writeFileSync(join(cwd, 'response.json'), JSON.stringify(schema))
     const args = [
@@ -62,7 +68,10 @@ function run(cwd: string, args: string[], input: string) {
       output += chunk
       if (output.length > 32000) stop('The agent response was too large.')
     })
-    child.stderr.resume()
+    child.stderr.on('data', (chunk) => {
+      if (String(chunk).includes('Read-only file system'))
+        reason = 'Codex needs a writable CLI home. Check your local installation.'
+    })
     child.on('error', () => {
       clearTimeout(timer)
       reject(

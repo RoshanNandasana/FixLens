@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { runtime, config } from '../config.ts'
 
-export type Attempt = { ms: number; result: string }
+export type Attempt = { ms: number; result: string; expression?: string }
 export type Report = {
   id: number
   note: string

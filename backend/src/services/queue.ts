@@ -21,6 +21,7 @@ export function snapshot() {
   const last = reports.find((job) => job.status === 'fixed')
   return {
     reports,
+    agent: config.REPAIR_AGENT,
     revision,
     undoId: !working && last && !reports.some((job) => job.status === 'waiting') ? last.id : null,
   }
@@ -55,7 +56,7 @@ async function repair(job: Report) {
   let feedback = ''
   for (let i = 0; i < config.MAX_ATTEMPTS; i++) {
     const start = Date.now()
-    const attempt = { ms: 0, result: '' }
+    const attempt = { ms: 0, result: '', expression: '' }
     job.attempts.push(attempt)
     const dir = mkdtempSync(join(runtime, 'build-'))
     try {
@@ -72,6 +73,7 @@ async function repair(job: Report) {
           : localSearch(task)
       if (result.action === 'clarify') throw new PublicError(result.explanation)
       const patch = changeSource(target, source, result.expression)
+      attempt.expression = result.expression
       progress(job, 'Checking the proposed change…')
       feedback = await regression(target, patch)
       if (feedback) {

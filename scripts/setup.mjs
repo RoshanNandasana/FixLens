@@ -10,6 +10,12 @@ if (!existsSync('.git')) {
     git('init', '-b', 'main')
     git('fetch', 'history.bundle', 'main')
     git('reset', '--mixed', 'FETCH_HEAD')
+    git(
+      'fetch',
+      'history.bundle',
+      'recorded-demo:refs/heads/recorded-demo',
+      'refs/tags/cart-seed:refs/tags/cart-seed',
+    )
   } else {
     throw new Error(
       'Run setup inside the extracted FixLens project with its history.bundle, or a Git clone.',

@@ -53,3 +53,12 @@ summary {
   background: #eff0f4;
   color: #424756;
 }
+.proposal {
+  display: block;
+  margin: 4px 0 9px;
+  background: #f3f4f9;
+  color: #35305f;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 5px;
+}

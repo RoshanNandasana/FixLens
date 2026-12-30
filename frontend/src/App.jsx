@@ -102,7 +102,11 @@ export default function App() {
         <div className="connection">
           <ScanLine />
           FixLens <i className={state.online ? 'online' : ''} />
-          {state.online ? 'Connected' : 'Reconnecting…'}
+          {state.online
+            ? state.agent === 'local'
+              ? 'Local agent'
+              : 'Codex mode'
+            : 'Reconnecting…'}
         </div>
         {latest ? (
           <button className="progress" aria-live="polite" onClick={() => setPanel('history')}>

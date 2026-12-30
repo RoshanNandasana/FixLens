@@ -53,7 +53,9 @@ export default function History({ state, close }) {
               <summary>Repair details · {job.agent}</summary>
               {job.attempts.map((run, i) => (
                 <p key={i}>
-                  Attempt {i + 1} · {run.result} ({(run.ms / 1000).toFixed(1)}s)
+                  Attempt {i + 1} · {run.result || 'In progress'}{' '}
+                  {run.result && '(' + (run.ms / 1000).toFixed(1) + 's)'}
+                  {run.expression && <code className="proposal">{run.expression}</code>}
                 </p>
               ))}
             </details>

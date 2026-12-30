@@ -34,6 +34,12 @@ export async function regression(target: Target, source: string) {
       if (pricing.lineAmount(unit, count) !== unit * count)
         return 'Incorrect line amount for ' + unit + ' × ' + count + '.'
     }
+    for (const price of [499, 899, 1299]) {
+      for (let count = 1; count <= 20; count++) {
+        if (pricing.lineAmount(price, count) !== price * count)
+          return 'Quantity failed on a catalog item.'
+      }
+    }
     if (
       pricing.calculateOrder([
         { price: 47, quantity: 3 },
@@ -53,6 +59,12 @@ export async function regression(target: Target, source: string) {
     ]) {
       if (pricing.deliveryFee(gross, discount) !== expected)
         return 'Delivery for ' + gross + ' minus ' + discount + ' should be ' + expected + '.'
+    }
+    for (let subtotal = 1; subtotal <= 53940; subtotal++) {
+      const discount = subtotal >= 3000 ? Math.round(subtotal / 10) : 0
+      const fee = subtotal - discount >= 3600 ? 0 : 99
+      if (pricing.deliveryFee(subtotal, discount) !== fee)
+        return 'Delivery for ' + subtotal + ' minus ' + discount + ' should be ' + fee + '.'
     }
   }
   return ''
