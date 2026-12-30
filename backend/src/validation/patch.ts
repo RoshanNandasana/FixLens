@@ -17,7 +17,7 @@ export function validateExpression(target:Target,value:string){
    case 'Identifier': if(!vars.includes(node.name))reject();return
    case 'BinaryExpression':
     if(!['+','-','*','>=','>','<','<='].includes(node.operator))reject()
-    check(node.left);check(node.right);return
+    if(node.left.type==='PrivateIdentifier')reject();check(node.left);check(node.right);return
    case 'ConditionalExpression':check(node.test);check(node.consequent);check(node.alternate);return
    default:reject()
   }
