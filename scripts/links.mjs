@@ -23,7 +23,7 @@ if (!match) {
 } else {
   const repo = 'https://github.com/' + match[1] + '/' + match[2]
   const links = [
-    ['Video', repo + '/blob/main/demo/FixLens-Walkthrough.mp4'],
+    ['Video', repo + '/blob/main/demo/FixLens-Narrated.mp4'],
     ['Repository', repo],
     ['README', repo + '/blob/main/README.md'],
     ['Decisions and limitations', repo + '/blob/main/docs/DECISIONS.md'],
