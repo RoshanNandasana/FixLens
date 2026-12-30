@@ -1,13 +1,14 @@
-import {toCanvas} from 'html-to-image'
+
 
 export async function capturePage(){
+ const {toCanvas}=await import('html-to-image')
  await document.fonts.ready
  const page=document.querySelector('#store')
  const targets=Array.from(page.querySelectorAll('[data-zone]'),element=>{
    const rect=element.getBoundingClientRect()
    return {name:element.dataset.zone,x:rect.left+scrollX,y:rect.top+scrollY,width:rect.width,height:rect.height}
  })
- const canvas=await toCanvas(page,{pixelRatio:1,backgroundColor:'#f8f9fc',preferredFontFormat:'woff2'})
+ const canvas=await toCanvas(page,{pixelRatio:1,backgroundColor:'#f8f9fc'})
  return {canvas,targets}
 }
 
