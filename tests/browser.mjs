@@ -64,7 +64,13 @@ try {
   const reports = async () => await (await fetch(url + '/api/reports')).json()
   async function mark(zone, note) {
     await page.evaluate(() => document.fonts.ready)
-    const target = await page.locator(zone).boundingBox()
+    const title = zone.endsWith('h3')
+    const target = await page.locator(zone).evaluate((element, title) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const bounds = title ? range.getBoundingClientRect() : element.getBoundingClientRect()
+      return bounds.toJSON()
+    }, title)
     await button('Report a bug').click()
     const canvas = page.locator('canvas')
     await canvas.waitFor()
@@ -73,7 +79,11 @@ try {
     for (let i = 0; i <= 32; i++) {
       const a = (i * Math.PI) / 16
       await page.mouse.move(
-        box.x + scale * (target.x + target.width - 48 + 55 * Math.cos(a)),
+        box.x +
+          scale *
+            (target.x +
+              (title ? target.width / 2 : target.width - 48) +
+              (title ? target.width / 2 + 10 : 55) * Math.cos(a)),
         box.y + scale * (target.y + target.height / 2 + 17 * Math.sin(a)),
       )
       if (i === 0) await page.mouse.down()
@@ -119,11 +129,17 @@ try {
   jobs = await complete(4)
   assert.equal(jobs[0].status, 'failed')
   assert.equal(jobs[0].hash, null)
+  assert.equal(jobs[0].attempts.length, 0)
+  assert.match(jobs[0].message, /describe the expected result/i)
   await button('Close').click()
   await mark('[data-zone=delivery]', 'Delivery should cost 99 after discount.')
   jobs = await complete(5)
   assert.equal(jobs[0].status, 'fixed', JSON.stringify(jobs))
   assert.equal(jobs[0].attempts.length, 2)
+  const [rejected, accepted] = jobs[0].attempts
+  assert.match(rejected.result, /4000 minus 400/)
+  assert.match(rejected.expression, / > 3600/)
+  assert.match(accepted.expression, / >= 3600/)
   assert.match(await page.locator('[data-value=delivery]').innerText(), /99/)
   assert.equal(run('git', 'log', '-3', '--format=%s').match(/fix\(cart\)/g)?.length, 3)
   await page.reload()

@@ -4,6 +4,10 @@ import Dialog from '../Dialog/Dialog'
 import { post } from '../../services/reports'
 import './History.css'
 
+function duration(ms) {
+  return ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(2) + ' s'
+}
+
 export const labels = {
   waiting: 'Waiting',
   working: 'Working',
@@ -54,7 +58,7 @@ export default function History({ state, close }) {
               {job.attempts.map((run, i) => (
                 <p key={i}>
                   Attempt {i + 1} · {run.result || 'In progress'}{' '}
-                  {run.result && '(' + (run.ms / 1000).toFixed(1) + 's)'}
+                  {run.result && '(' + duration(run.ms) + ')'}
                   {run.expression && <code className="proposal">{run.expression}</code>}
                 </p>
               ))}
