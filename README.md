@@ -2,7 +2,7 @@
 
 FixLens is a local shopping cart that can repair three bugs in its own source code. Circle a problem on a screenshot and describe what you expected. The cart reloads after the proposed change passes its checks and the worker commits it to Git.
 
-[Decisions and limitations](docs/DECISIONS.md) · [AI log](docs/AI_LOG.md) · [Recorded results](docs/RUN.md)
+[Walkthrough video](demo/FixLens-Walkthrough.mp4) · [Decisions and limitations](docs/DECISIONS.md) · [AI log](docs/AI_LOG.md) · [Recorded results](docs/RUN.md)
 
 ## Run locally
 
