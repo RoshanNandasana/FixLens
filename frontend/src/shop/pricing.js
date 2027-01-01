@@ -1,4 +1,4 @@
-export const lineAmount = (price, quantity) => price * quantity;
+export const lineAmount = (price, quantity) => price;
 export const deliveryFee = (subtotal, discount) => subtotal >= 3600 ? 0 : 99;
 
 export function calculateOrder(products) {
