@@ -1,5 +1,5 @@
 export const lineAmount = (price, quantity) => price * quantity;
-export const deliveryFee = (subtotal, discount) => subtotal >= 3600 ? 0 : 99;
+export const deliveryFee = (subtotal, discount) => subtotal - discount >= 3600 ? 0 : 99;
 
 export function calculateOrder(products) {
   const subtotal = products.reduce((sum, product) => sum + lineAmount(product.price, product.quantity), 0)
